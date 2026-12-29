@@ -1,0 +1,39 @@
+// Decision model runtime (ONNX Runtime + DJL Hugging Face tokenizers) repackaged without native
+// platform binaries, which are unpacked and SHA-256 verified per platform at runtime.
+plugins {
+    id 'java-library'
+}
+
+group = "${project_group}.runtime"
+version = onnxruntime_version
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+configurations {
+    embedded
+}
+
+dependencies {
+    embedded "com.microsoft.onnxruntime:onnxruntime:${onnxruntime_version}"
+    embedded("ai.djl.huggingface:tokenizers:${djl_version}") { transitive = false }
+    embedded("ai.djl:api:${djl_version}") { transitive = false }
+}
+
+tasks.named('jar', Jar) {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from(configurations.embedded.collect { zipTree(it) }) {
+        exclude 'ai/onnxruntime/native/**'
+        exclude 'native/lib/*/cpu/**'
+        exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/maven/**'
+        exclude '_manifest/**'
+    }
+}
+
+// This subproject repacks classes into its jar without local Java sources, so consumers must
+// resolve the built jar rather than Gradle's empty classes/resources secondary variants.
+configurations.apiElements.outgoing.variants.removeIf { it.name == 'classes' }
+configurations.runtimeElements.outgoing.variants.removeIf { it.name == 'classes' || it.name == 'resources' }

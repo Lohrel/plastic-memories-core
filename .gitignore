@@ -1,0 +1,33 @@
+# Gradle
+.gradle/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local machine overrides & secrets
+local.properties
+.env
+.env.*
+*.key
+*.pem
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Model binaries, checkpoints, audio, logs & play recordings (never commit)
+*.onnx
+*.ort
+*.pt
+*.safetensors
+*.bin
+*.gguf
+*.wav
+*.ogg
+*.mp3
+*.log
+logs/
+run/
+models-cache/

@@ -1,0 +1,37 @@
+// Portable Plastic Memories brain.
+// Strictly game-agnostic: MUST NEVER depend on HytaleServer.jar or any game engine library.
+// Targets Java 21 bytecode so it runs natively on both Java 21 (e.g., Minecraft) and Java 25 (Hytale).
+plugins {
+    id 'java-library'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+dependencies {
+    implementation project(':decision-runtime')
+    implementation "com.google.code.gson:gson:${gson_version}"
+    implementation "org.slf4j:slf4j-api:${slf4j_version}"
+
+    testImplementation platform("org.junit:junit-bom:${junit_version}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // Full ONNX Runtime + DJL tokenizer artifacts (with platform natives) for fast local unit tests;
+    // bundle native loading is also exercised directly in BundledDecisionModelTest and parity tests.
+    testRuntimeOnly "com.microsoft.onnxruntime:onnxruntime:${onnxruntime_version}"
+    testRuntimeOnly("ai.djl.huggingface:tokenizers:${djl_version}") { transitive = false }
+    testRuntimeOnly("ai.djl:api:${djl_version}") { transitive = false }
+    testRuntimeOnly "org.slf4j:slf4j-simple:${slf4j_version}"
+}
+
+tasks.named('test', Test) {
+    for (String prop : ['plasticmemories.decisionModel', 'plasticmemories.playSet', 'plasticmemories.testOutput']) {
+        def val = System.getProperty(prop)
+        if (val != null) {
+            systemProperty prop, val
+        }
+    }
+}
