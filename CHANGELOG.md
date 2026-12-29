@@ -4,6 +4,12 @@ All notable changes to `plastic-memories-core` are recorded here.
 
 ## Unreleased
 
+### Story 003 (Private Storage, Memory, Provider & LLM Dispute Escalation)
+- Added hardened `PrivateJsonFile` (multi-level symlink rejection, `0600`/`0700` owner-only temp/dirs, collision-safe `.unreadable-<timestamp>` backups).
+- Added per-`(world, player, npc)` `ConversationMemory` + `ConversationMemoryStore` (SHA-256 hashed files, unknown-field preservation, frozen v1 compat fixture, redacted `toString()`).
+- Added `OpenAiCompatibleProvider` (`AutoCloseable`, `Redirect.NEVER`, SSRF loopback policy, redacted `ProviderSettings`/`ProviderRequest`/`describeFailure`) and game-agnostic `WorldClock`/`Moment`.
+- Added taxonomy-driven `SkillChoice` & `DisputePromptConfig` (rejecting retired skills, O(N) parsing, v15 prompt parity), completing ADR 003.
+
 ### Initial Core Extraction (Stories 001–002)
 - Established standalone game-agnostic Java 21 multi-module repository (`:core` + `:decision-runtime`) with Maven publication support, `AGENTS.md`, BMAD role skills, Push Auditor gate, and automated ADR integrity checks.
 - **Story 001**: Data-driven `SkillCatalog`, `DecisionTaxonomy`, `CascadeConfig` (v15 Ettin defaults), pure-Java `NpcState` (`HungerState`), 3-stage Ettin ONNX cascade, deterministic `Willingness`, offline `WeightedDecisionEngine`, and hardened `BundledDecisionModel` (verified `193/200 = 0.965`, 14 disputed on v15 Ettin).

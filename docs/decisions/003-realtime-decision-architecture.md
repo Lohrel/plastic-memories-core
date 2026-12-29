@@ -3,7 +3,7 @@
 - **Date:** 2026-12-29
 - **Layer:** Core Architecture
 - **Decision Status:** Accepted
-- **Code Status:** In Progress
+- **Code Status:** Implemented on main
 - **Amends:** None
 - **Supersedes:** None
 - **Amended By:** None
@@ -36,4 +36,4 @@ Decision inference runs strictly locally on the JVM (`ai.djl.offline=true`) with
 
 - `HybridPlayParityTest` and `OnnxDecisionEngineTest` verify v15 Ettin parity (`193/200 = 0.965`, 14 disputed) in `:core`.
 - `DecisionDirectionTest`, `ModelReplyParserTest`, `GestureCatalogTest`, and `ReplyActionTest` verify outcome-first grounding, O(N) tag parsing, and fail-closed self-initiated actions.
-- Story 003 will add `SkillChoiceTest` for LLM dispute escalation to complete this ADR.
+- `SkillChoiceTest` verifies bounded LLM dispute escalation, retired-skill rejection, timeout fail-closed behavior, and v15 prompt parity.
