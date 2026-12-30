@@ -68,6 +68,7 @@ public enum CardField {
                 edits.getOrDefault(SPEECH_STYLE, card.speechStyle()),
                 edits.getOrDefault(SCENARIO, card.scenario()),
                 edits.getOrDefault(NOTES, card.notes()),
-                card.portraitAssetPath());
+                card.portraitAssetPath(),
+                card.embeddedLorebook());
     }
 }
