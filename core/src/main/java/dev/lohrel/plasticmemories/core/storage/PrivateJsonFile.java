@@ -80,6 +80,34 @@ public final class PrivateJsonFile {
         }
     }
 
+    /**
+     * Reads raw bytes from a regular, non-symlink file within {@code maxBytes}, rejecting symbolic
+     * links on both the target file and any non-root ancestor directory.
+     */
+    public static byte[] readBoundedBytes(Path file, long maxBytes) throws IOException {
+        Objects.requireNonNull(file, "file");
+        if (maxBytes <= 0) {
+            throw new IllegalArgumentException("maxBytes must be positive");
+        }
+        Path absolute = file.toAbsolutePath().normalize();
+        rejectSymbolicLinks(absolute);
+        if (!Files.isRegularFile(absolute, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Target path is not a regular file.");
+        }
+        if (Files.size(absolute) > maxBytes) {
+            throw new IOException("File exceeds its size limit.");
+        }
+        int readLimit = (int) Math.min(maxBytes, Integer.MAX_VALUE - 1);
+        byte[] bytes;
+        try (InputStream in = Files.newInputStream(absolute, LinkOption.NOFOLLOW_LINKS)) {
+            bytes = in.readNBytes(readLimit + 1);
+        }
+        if (bytes.length > maxBytes) {
+            throw new IOException("File exceeds its size limit.");
+        }
+        return bytes;
+    }
+
     /** Throws unless {@code json} declares an exact integer {@code version == expected}. */
     public static void requireVersion(JsonObject json, int expected) {
         Objects.requireNonNull(json, "json");
@@ -253,10 +281,12 @@ public final class PrivateJsonFile {
     }
 
     /**
-     * Returns true if {@code absolute} itself or any existing ancestor below root-level OS mounts
+     * Returns true if {@code path} itself or any existing ancestor below root-level OS mounts
      * ({@code nameCount > 1}) is a symbolic link.
      */
-    static boolean hasSymbolicLinkComponent(Path absolute) {
+    public static boolean hasSymbolicLinkComponent(Path path) {
+        Objects.requireNonNull(path, "path");
+        Path absolute = path.toAbsolutePath().normalize();
         if (Files.isSymbolicLink(absolute)) {
             return true;
         }
