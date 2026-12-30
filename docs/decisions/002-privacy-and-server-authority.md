@@ -3,7 +3,7 @@
 - **Date:** 2026-12-29
 - **Layer:** Core Architecture
 - **Decision Status:** Accepted
-- **Code Status:** In Progress
+- **Code Status:** Implemented on main
 - **Amends:** None
 - **Supersedes:** None
 - **Amended By:** None
@@ -33,4 +33,4 @@ This ADR defines the non-negotiable privacy and safety invariant for every Core 
 ## Verification
 
 - `FailClosedTest`, `ModelReplyParserTest`, `BundledDecisionModelTest`, and `ReplyActionTest` verify input bounds, ReDoS safety, `toString()` redaction, symlink/checksum safety, and fail-closed gating.
-- Story 003–004 tests will complete verification for `PrivateJsonFile`, `ConversationMemory`, provider redaction, and multi-player isolation.
+- `PrivateJsonFileTest`, `ConversationMemoryTest`, `OpenAiCompatibleProviderTest`, `ArtifactDecoderTest`, `CharacterCardParserTest`, `PersonaStoreTest`, `CardBindingStoreTest`, `PromptBuilderTest`, `LorebookImporterTest`, `LorebookMatcherAndEvaluatorTest`, `LorebookLibraryAndInboxTest`, and `LorebookEndToEndPromptTest` verify owner-only storage, SSRF/redirect defense, archive/symlink safety, `toString()` redaction, prompt budget enforcement, and multi-player isolation across `:core`.

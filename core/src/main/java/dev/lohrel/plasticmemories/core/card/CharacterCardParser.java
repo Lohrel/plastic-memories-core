@@ -5,6 +5,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
+import dev.lohrel.plasticmemories.core.lorebook.Lorebook;
+import dev.lohrel.plasticmemories.core.lorebook.LorebookImporter;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -78,6 +80,7 @@ public final class CharacterCardParser {
         String speechStyle = bound(rawSpeech, CharacterCard.MAX_SPEECH_STYLE_LENGTH, "speechStyle", warnings);
 
         Optional<String> portraitPath = extractPortraitPath(payload);
+        Optional<Lorebook> embeddedLorebook = LorebookImporter.parseEmbeddedLorebook(root);
 
         warnIfPresent(payload, "first_mes", "Ignored SillyTavern first_mes (openings are not injected).", warnings);
         warnIfPresent(payload, "alternate_greetings", "Ignored alternate_greetings.", warnings);
@@ -93,7 +96,8 @@ public final class CharacterCardParser {
                     speechStyle,
                     scenario,
                     notes,
-                    portraitPath);
+                    portraitPath,
+                    embeddedLorebook);
             return new CardImportResult(card, warnings);
         } catch (IllegalArgumentException exception) {
             throw new ArtifactDecoder.ArtifactDecodingException("Card fields failed validation.");

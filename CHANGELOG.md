@@ -4,6 +4,11 @@ All notable changes to `plastic-memories-core` are recorded here.
 
 ## Unreleased
 
+### Story 004b (Lorebook Engine & Embedded Card Lorebooks — Core Brain v0.1 Complete)
+- Added `core.lorebook` engine (`LorebookImporter`, `LorebookMatcher`, `LorebookEvaluator`, `LorebookContextResolver`, `LorebookLibraryStore`, `LorebookInbox`, `LorebookAutoImporter`, `LorebookRequestContextLoader`) supporting SillyTavern Classic World Info (object/array), embedded V2/V3 `character_book`, and Marinara lorebooks.
+- Wired `Optional<Lorebook> embeddedLorebook` into `CharacterCard`, `CardField.apply`, and `CharacterCardParser`, feeding `PromptBuilder` directly via `PromptLoreEntry` with priority ordering (card → NPC-bound → global), `32`-entry / `16,384`-char prompt budget, `AT_DEPTH <= 64` clamping, O(N) pre-lowercased matching, cross-sweep inclusion groups, 64-bit overflow-safe timers, hard-capped recursion (`<= 128`), and frozen v1 library compat migration.
+- Completed ADR 002 (`Implemented on main`).
+
 ### Story 004a (Reworked Character Cards, Personas & Outcome-First `PromptBuilder`)
 - Added reworked 6-field `CharacterCard` (`name`, `description`, `personality`, `speechStyle`, `scenario`, `notes`, `portraitAssetPath`), `CardField`, and `CharacterCardParser` (native JSON, SillyTavern V1/V2/V3 JSON/PNG/`.charx`, and Marinara envelopes; ignores dead/conflicting fields with warnings).
 - Added hardened `ArtifactDecoder` (keyword-first cumulative 10 MB PNG budget, in-place CRC32, `.charx` segment validation, symlink-free `decodeFile`).

@@ -1,11 +1,12 @@
 package dev.lohrel.plasticmemories.core.card;
 
+import dev.lohrel.plasticmemories.core.lorebook.Lorebook;
 import java.util.Objects;
 import java.util.Optional;
 
 /**
  * Companion-first private character card containing only the 6 active fields that shape NPC
- * dialogue, plus an optional validated archive portrait path.
+ * dialogue, plus an optional validated archive portrait path and optional embedded lorebook.
  *
  * <p>Unused SillyTavern metadata, opening messages, and conflicting system/post-history overrides
  * are intentionally omitted at import time.
@@ -17,7 +18,8 @@ public record CharacterCard(
         String speechStyle,
         String scenario,
         String notes,
-        Optional<String> portraitAssetPath) {
+        Optional<String> portraitAssetPath,
+        Optional<Lorebook> embeddedLorebook) {
 
     public static final int MAX_NAME_LENGTH = 128;
     public static final int MAX_DESCRIPTION_LENGTH = 16_384;
@@ -39,12 +41,24 @@ public record CharacterCard(
         scenario = validate(scenario, MAX_SCENARIO_LENGTH, "scenario");
         notes = validate(notes, MAX_NOTES_LENGTH, "notes");
         Objects.requireNonNull(portraitAssetPath, "portraitAssetPath");
+        Objects.requireNonNull(embeddedLorebook, "embeddedLorebook");
         if (portraitAssetPath.isPresent()) {
             String path = portraitAssetPath.get();
             if (path.length() > MAX_PORTRAIT_PATH_LENGTH || ArtifactDecoder.isUnsafeArchivePath(path)) {
                 throw new IllegalArgumentException("Unsafe or oversized portraitAssetPath");
             }
         }
+    }
+
+    public CharacterCard(
+            String name,
+            String description,
+            String personality,
+            String speechStyle,
+            String scenario,
+            String notes,
+            Optional<String> portraitAssetPath) {
+        this(name, description, personality, speechStyle, scenario, notes, portraitAssetPath, Optional.empty());
     }
 
     public static CharacterCard of(
@@ -65,7 +79,8 @@ public record CharacterCard(
                 + ">, speechStyle=<redacted length=" + speechStyle.length()
                 + ">, scenario=<redacted length=" + scenario.length()
                 + ">, notes=<redacted length=" + notes.length()
-                + ">, hasPortrait=" + portraitAssetPath.isPresent() + "]";
+                + ">, hasPortrait=" + portraitAssetPath.isPresent()
+                + ", hasEmbeddedLorebook=" + embeddedLorebook.isPresent() + "]";
     }
 
     private static String validate(String value, int maximumLength, String fieldName) {

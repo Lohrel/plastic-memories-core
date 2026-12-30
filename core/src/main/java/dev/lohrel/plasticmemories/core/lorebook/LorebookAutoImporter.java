@@ -1,0 +1,44 @@
+package dev.lohrel.plasticmemories.core.lorebook;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Objects;
+
+/** Imports new lorebooks from a player's {@link LorebookInbox} into their {@link LorebookLibraryStore} (inactive by default). */
+public final class LorebookAutoImporter {
+    private LorebookAutoImporter() {}
+
+    public static ImportReport scanAndImport(LorebookInbox inbox, LorebookLibraryStore library) {
+        Objects.requireNonNull(inbox, "inbox");
+        Objects.requireNonNull(library, "library");
+        int imported = 0;
+        int alreadyKnown = 0;
+        int rejected = 0;
+        int failed = 0;
+        int characterCards = 0;
+        for (Path source : inbox.files()) {
+            LorebookImportResult result = LorebookImporter.importArtifact(source);
+            if (result.characterCardDetected()) {
+                characterCards++;
+                continue;
+            }
+            if (!result.activationPossible()) {
+                rejected++;
+                continue;
+            }
+            try {
+                if (library.storeIfAbsent(result).isPresent()) {
+                    imported++;
+                } else {
+                    alreadyKnown++;
+                }
+            } catch (IOException | IllegalArgumentException exception) {
+                failed++;
+            }
+        }
+        return new ImportReport(imported, alreadyKnown, rejected, failed, characterCards);
+    }
+
+    public record ImportReport(
+            int importedCount, int alreadyKnownCount, int rejectedCount, int failedCount, int characterCardCount) {}
+}
